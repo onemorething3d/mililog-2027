@@ -1,0 +1,20 @@
+# Supabase 무료 플랜은 7일 동안 요청이 없으면 프로젝트를 일시정지해요.
+# 이틀마다 /api/health를 불러 DB에 가벼운 쿼리를 보내 깨워 둬요(Secret 필요 없음).
+name: Supabase keepalive
+
+on:
+  schedule:
+    - cron: "17 3 */2 * *" # 이틀마다 03:17 UTC (한국 12:17)
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ping /api/health
+        run: |
+          curl -sf --retry 3 --retry-delay 20 --retry-all-errors --max-time 30 \
+            https://mililog.vercel.app/api/health
